@@ -44,6 +44,54 @@
   if (C.instagram) Object.assign($('#linkInsta'), { href: C.instagram, hidden: false });
   $('#ano').textContent = new Date().getFullYear();
 
+
+  /* Pacotes, promoção, Google e app instalável */
+  if ($('#listaPacotes') && C.pacotes) {
+    $('#listaPacotes').append(...C.pacotes.map(pac => el('li', { className: 'service' },
+      el('div', {}, el('h3', {}, pac.nome), el('p', {}, pac.detalhe)),
+      el('div', { className: 'service-side' },
+        el('strong', {}, dinheiro(pac.preco)),
+        C.whatsapp
+          ? el('a', { className: 'btn btn-ghost btn-sm', target: '_blank', rel: 'noopener',
+              href: 'https://wa.me/' + C.whatsapp + '?text=' +
+                encodeURIComponent('Olá! Quero o ' + pac.nome + ' (' + dinheiro(pac.preco) + ').') },
+              'Quero esse')
+          : el('span', { className: 'note' }, 'Peça na barbearia')))));
+  }
+  if (C.promocao) { $('#faixaPromo').textContent = C.promocao; $('#faixaPromo').hidden = false; }
+  if (C.googlePerfil) Object.assign($('#linkGoogle'), { href: C.googlePerfil, hidden: false });
+
+  // Fidelidade: mostra o progresso de quem está logado
+  (async () => {
+    const usuario = await window.DB?.usuarioAtual().catch(() => null);
+    if (!usuario || !C.fidelidade) return;
+    const visitas = (await window.DB.minhasReservas().catch(() => []))
+      .filter(a => a.status === 'completed').length;
+    const meta = C.fidelidade.visitasParaPremio;
+    const faltam = meta - (visitas % meta || meta);
+    $('#fidelidadeInfo').textContent = visitas
+      ? `Você já tem ${visitas} visita(s) registrada(s). Faltam ${faltam} para ganhar ${C.fidelidade.premio}.`
+      : `Entre na sua conta e acumule visitas: a cada ${meta}, você ganha ${C.fidelidade.premio}.`;
+  })();
+
+  // PWA: instalar como aplicativo
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+  let promptInstalar = null;
+  addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    promptInstalar = e;
+    $('#instalarApp').hidden = false;
+  });
+  $('#instalarApp')?.addEventListener('click', async () => {
+    if (!promptInstalar) return;
+    promptInstalar.prompt();
+    await promptInstalar.userChoice;
+    promptInstalar = null;
+    $('#instalarApp').hidden = true;
+  });
+
   // Menu mobile
   const btn = $('.menu-btn'), menu = $('#menu');
   const abrir = v => { menu.classList.toggle('open', v); btn.setAttribute('aria-expanded', v); };

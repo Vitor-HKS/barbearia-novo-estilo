@@ -4,8 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Barbearia Novo Estilo | Agende seu horário no Betânia, BH</title>
-  <meta name="description" content="Barbearia Novo Estilo, no Betânia, Belo Horizonte. Corte, barba e sobrancelha com horário marcado. Nota 5.0 em 290 avaliações.">
+  <meta name="description" content="Barbearia Novo Estilo, no Betânia, Belo Horizonte. Corte, barba e sobrancelha com horário marcado. Nota 5.0 em 291 avaliações.">
   <meta name="theme-color" content="#0c0c0d">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Barbearia Novo Estilo | Betânia, Belo Horizonte">
+  <meta property="og:description" content="Corte, barba e sobrancelha com hora marcada. Nota 5.0 em 291 avaliações. Agende online.">
+  <meta property="og:image" content="assets/images/fachada.webp">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"BarberShop","name":"Barbearia Novo Estilo",
+   "address":{"@type":"PostalAddress","streetAddress":"R. São Felicíssimo, 20",
+   "addressLocality":"Belo Horizonte","addressRegion":"MG","postalCode":"30580-250","addressCountry":"BR"},
+   "aggregateRating":{"@type":"AggregateRating","ratingValue":"5.0","reviewCount":"291"},
+   "priceRange":"R$ 20 - R$ 1.500"}
+  </script>
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,500&family=Manrope:wght@400;500;700&display=swap">
@@ -32,11 +45,12 @@
     </div>
   </header>
 
+  <p class="promo" id="faixaPromo" hidden></p>
   <main id="conteudo">
     <section class="hero" id="inicio">
       <div class="wrap hero-in">
         <div class="hero-txt">
-          <p class="rating"><span class="stars" aria-hidden="true">★★★★★</span> <b>5.0</b> em 290 avaliações</p>
+          <p class="rating"><span class="stars" aria-hidden="true">★★★★★</span> <b>5.0</b> em 291 avaliações</p>
           <h1>Seu novo estilo <em>começa na cadeira.</em></h1>
           <p class="lead">Corte, barba e sobrancelha com hora marcada no Betânia. Escolha o serviço, o profissional e o horário.</p>
           <div class="actions">
@@ -97,6 +111,14 @@
           <ul id="listaAvaliacoes" class="quotes"></ul>
         </div>
       </div>
+    <section id="pacotes" class="sec">
+      <div class="wrap">
+        <header class="head"><h2>Pacotes e fidelidade</h2>
+        <p>Economize pagando adiantado e acumule visitas no cartão fidelidade digital:
+        a cada 10 visitas, um corte grátis.</p></header>
+        <ul class="services" id="listaPacotes"></ul>
+        <p class="note" id="fidelidadeInfo"></p>
+      </div>
     </section>
 
     <section id="contato" class="sec">
@@ -113,6 +135,8 @@
             <a class="btn btn-ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=R.+S%C3%A3o+Felic%C3%ADssimo,+20,+Bet%C3%A2nia,+Belo+Horizonte">Como chegar</a>
             <a class="btn btn-ghost" id="linkWhats" target="_blank" rel="noopener" hidden>WhatsApp</a>
             <a class="btn btn-ghost" id="linkInsta" target="_blank" rel="noopener" hidden>Instagram</a>
+            <a class="btn btn-ghost" id="linkGoogle" target="_blank" rel="noopener" hidden>Avaliações no Google</a>
+            <button class="btn btn-ghost" id="instalarApp" type="button" hidden>Instalar o app da barbearia</button>
           </div>
           <iframe class="map" title="Mapa da Barbearia Novo Estilo" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=R.%20S%C3%A3o%20Felic%C3%ADssimo%2C%2020%2C%20Bet%C3%A2nia%2C%20Belo%20Horizonte&output=embed"></iframe>
         </div>
@@ -124,9 +148,10 @@
     <div class="wrap foot-in">
       <div><a class="logo" href="#inicio"><img src="assets/icons/logo.svg" alt="Logo da Barbearia Novo Estilo" width="42" height="42"><span>Novo Estilo<small>Barbearia</small></span></a><p>Corte, barba e sobrancelha com hora marcada.</p></div>
       <nav aria-label="Rodapé"><a href="#servicos">Serviços</a><a href="#galeria">Galeria</a><a href="#equipe">Profissionais</a><a href="#avaliacoes">Avaliações</a><a href="#contato">Contato</a></nav>
-      <div><p>R. São Felicíssimo, 20<br>Betânia, Belo Horizonte</p><a class="link" href="admin.html">Área do barbeiro</a></div>
+      <div><p>R. São Felicíssimo, 20<br>Betânia, Belo Horizonte</p><a class="link" href="privacidade.html">Privacidade</a><br>
+        <a class="link" href="admin.html">Área do barbeiro</a></div>
     </div>
-    <p class="wrap copy">© <span id="ano"></span> Barbearia Novo Estilo · Desenvolvido por <a href="https://vitor-hks.github.io/dsb-company/" target="_blank" rel="noopener">DSB Company</a></p>
+    <p class="wrap copy">© <span id="ano"></span> Barbearia Novo Estilo · Desenvolvido por <a href="https://dsb-company.netlify.app/" target="_blank" rel="noopener">DSB Company</a></p>
   </footer>
 
   <dialog id="booking" aria-labelledby="bkTitulo">
@@ -162,6 +187,9 @@
         <p class="note" id="authIntro">Entre para ver e cancelar seus agendamentos em qualquer aparelho.</p>
         <label class="field" id="authCampoNome" hidden>Seu nome
           <input name="nome" autocomplete="name" maxlength="60">
+        </label>
+        <label class="field" id="authCampoNiver" hidden>Data de aniversário (opcional)
+          <input name="aniversario" type="date">
         </label>
         <label class="field" id="authCampoTel" hidden>Telefone com DDD
           <input name="telefone" type="tel" autocomplete="tel-national" inputmode="numeric" placeholder="(31) 90000-0000">

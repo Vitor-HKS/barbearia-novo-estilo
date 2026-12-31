@@ -188,6 +188,225 @@
   }
 
 
+
+
+  /* ---------- relatórios, histórico, espera, aniversários ---------- */
+  async function todasReservas() {
+    if (demo) return DB.lerLocal(DB.chaves.reservas).map(a => ({
+      nome: a.nome, tel: a.tel, email: a.clienteEmail || '', data: a.data,
+      hora: a.hora, status: a.status, servico: a.servico, preco: a.preco,
+      pro: a.pro, aniversario: a.aniversario || ''
+    }));
+    const { data, error } = await DB.client.from('bookings').select('*')
+      .order('booking_date', { ascending: false }).limit(3000);
+    if (error) throw error;
+    return (data || []).map(x => ({
+      nome: x.customer_name, tel: x.customer_phone, email: x.customer_email || '',
+      data: x.booking_date, hora: String(x.start_time).slice(0, 5),
+      status: x.status, servico: x.service_name, preco: Number(x.price),
+      pro: x.professional_name, aniversario: x.customer_birthdate || ''
+    }));
+  }
+  const brl = v => Number(v || 0).toLocaleString('pt-BR',
+    { style: 'currency', currency: 'BRL' });
+  const linkWhats = (tel, msg) =>
+    `https://wa.me/55${String(tel || '').replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`;
+
+  async function carregarExtras() {
+    let todas = [];
+    try { todas = await todasReservas(); } catch { return; }
+    const hoje = iso(new Date());
+    const amanhaD = new Date(); amanhaD.setDate(amanhaD.getDate() + 1);
+    const amanha = iso(amanhaD);
+
+    // Lembrar clientes de amanhã
+    const deAmanha = todas.filter(r => r.data === amanha && r.status === 'confirmed')
+      .sort((a, b) => a.hora.localeCompare(b.hora));
+    $('#listaAmanha').innerHTML = deAmanha.length ? deAmanha.map(r => {
+      const msg = `Olá, ${String(r.nome).split(' ')[0]}! Passando para lembrar do seu ` +
+        `horário amanhã na ${C.nome}: ${r.servico} às ${r.hora}. Te esperamos! ` +
+        `Se precisar remarcar, é só responder aqui.`;
+      return `<article class="reserva"><div class="reserva-topo">
+        <strong>${esc(r.nome)}</strong><span class="tag">${esc(r.hora)}</span></div>
+        <p>${esc(r.servico)} · ${esc(r.tel)}</p>
+        <div class="acoes"><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener"
+        href="${linkWhats(r.tel, msg)}">Lembrar no WhatsApp</a></div></article>`;
+    }).join('') : '<p class="vazio">Nenhum horário marcado para amanhã.</p>';
+
+    // Relatórios dos últimos 30 dias
+    const inicio = new Date(); inicio.setDate(inicio.getDate() - 30);
+    const recentes = todas.filter(r => r.data >= iso(inicio) && r.data <= hoje &&
+      r.status !== 'cancelled');
+    const faturamento = recentes.reduce((soma, r) => soma + Number(r.preco || 0), 0);
+    const porServico = {};
+    recentes.forEach(r => porServico[r.servico] = (porServico[r.servico] || 0) + 1);
+    const topServico = Object.entries(porServico).sort((a, b) => b[1] - a[1])[0];
+    const clientes = new Set(recentes.map(r => String(r.tel).replace(/\D/g, '')));
+    $('#relatorios').innerHTML = [
+      ['Atendimentos (30 dias)', recentes.length],
+      ['Faturamento previsto', brl(faturamento)],
+      ['Serviço mais vendido', topServico ? `${topServico[0]} (${topServico[1]}x)` : '—'],
+      ['Clientes atendidos', clientes.size]
+    ].map(([rotulo, valor]) => `<div class="card stat"><span>${esc(rotulo)}</span>
+      <strong>${esc(valor)}</strong></div>`).join('');
+
+    // Aniversariantes do mês
+    const mes = hoje.slice(5, 7);
+    const aniversariantes = [...new Map(todas
+      .filter(r => r.aniversario && r.aniversario.slice(5, 7) === mes)
+      .map(r => [String(r.tel).replace(/\D/g, ''), r])).values()];
+    $('#listaAniversarios').innerHTML = aniversariantes.length
+      ? aniversariantes.map(r => {
+          const msg = `Olá, ${String(r.nome).split(' ')[0]}! A equipe da ${C.nome} ` +
+            `te deseja um feliz aniversário! Que tal comemorar com um corte novo? ` +
+            `Agende pelo site e ganhe um acabamento por nossa conta.`;
+          return `<article class="reserva"><div class="reserva-topo">
+            <strong>${esc(r.nome)}</strong><span class="tag">dia ${esc(r.aniversario.slice(8, 10))}</span></div>
+            <div class="acoes"><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener"
+            href="${linkWhats(r.tel, msg)}">Parabenizar no WhatsApp</a></div></article>`;
+        }).join('')
+      : '<p class="vazio">Nenhum aniversariante cadastrado neste mês. ' +
+        'A data é pedida quando o cliente cria conta no site.</p>';
+
+    // Lista de espera
+    let espera = [];
+    try {
+      if (demo) espera = DB.lerLocal(DB.chaves.espera)
+        .filter(x => x.status === 'waiting' && x.data >= hoje);
+      else {
+        const { data } = await DB.client.from('waitlist').select('*')
+          .eq('status', 'waiting').gte('wanted_date', hoje).order('created_at');
+        espera = (data || []).map(x => ({ nome: x.customer_name, tel: x.customer_phone,
+          servico: x.service_name, data: x.wanted_date }));
+      }
+    } catch { espera = []; }
+    $('#listaEspera').innerHTML = espera.length ? espera.map(x => {
+      const msg = `Olá, ${String(x.nome).split(' ')[0]}! Abriu uma vaga na ${C.nome} ` +
+        `para ${dataBR(x.data)}. Quer que eu reserve para você?`;
+      return `<article class="reserva"><div class="reserva-topo">
+        <strong>${esc(x.nome)}</strong><span class="tag">${dataBR(x.data)}</span></div>
+        <p>${esc(x.servico)} · ${esc(x.tel)}</p>
+        <div class="acoes"><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener"
+        href="${linkWhats(x.tel, msg)}">Avisar que abriu vaga</a></div></article>`;
+    }).join('') : '<p class="vazio">Ninguém na lista de espera.</p>';
+
+    // Histórico do cliente (busca)
+    $('#historicoForm').onsubmit = ev => {
+      ev.preventDefault();
+      const termo = $('#historicoBusca').value.trim().toLowerCase();
+      const digitos = termo.replace(/\D/g, '');
+      const achadas = todas.filter(r => r.status !== 'cancelled' &&
+        (r.nome.toLowerCase().includes(termo) ||
+         (digitos && String(r.tel).replace(/\D/g, '').includes(digitos))));
+      if (!achadas.length) {
+        $('#historicoResultado').innerHTML = '<p class="vazio">Nenhum cliente encontrado.</p>';
+        return;
+      }
+      const total = achadas.reduce((soma, r) => soma + Number(r.preco || 0), 0);
+      const ultima = achadas.map(r => r.data).sort().pop();
+      const servicos = {};
+      achadas.forEach(r => servicos[r.servico] = (servicos[r.servico] || 0) + 1);
+      const favorito = Object.entries(servicos).sort((a, b) => b[1] - a[1])[0];
+      $('#historicoResultado').innerHTML = `<article class="reserva">
+        <div class="reserva-topo"><strong>${esc(achadas[0].nome)}</strong>
+        <span class="tag">${achadas.length} visita(s)</span></div>
+        <p>Última visita: ${dataBR(ultima)} · Total já gasto: ${brl(total)} ·
+        Serviço favorito: ${esc(favorito ? favorito[0] : '—')}</p></article>`;
+    };
+  }
+
+  $('#valeForm')?.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const valor = Number($('#valeValor').value || 0);
+    try {
+      const codigo = await DB.gerarValePresente(valor);
+      $('#valeResultado').textContent =
+        `Vale-presente de ${brl(valor)} gerado: código ${codigo}. ` +
+        'Anote e entregue ao cliente; ele apresenta na barbearia.';
+    } catch {
+      $('#valeResultado').textContent = 'Não foi possível gerar o vale agora.';
+    }
+  });
+
+  /* ---------- clientes sumidos (retenção) ---------- */
+  function mensagemRetorno(cliente) {
+    const nome = (cliente.nome || '').split(' ')[0];
+    return `Olá, ${nome}! Aqui é da ${C.nome}. Faz um tempinho que você não ` +
+      `aparece por aqui e estamos com saudades. Bora marcar um corte? ` +
+      `É só responder esta mensagem ou agendar pelo site. Te esperamos!`;
+  }
+
+  async function carregarSumidos() {
+    const caixa = $('#listaSumidos');
+    if (!caixa) return;
+    const limite = Number($('#sumidosDias').value || 30);
+    let reservas = [];
+    try {
+      if (DB.modo === 'demo') {
+        reservas = DB.lerLocal(DB.chaves.reservas).map(a => ({
+          nome: a.nome, tel: a.tel, email: a.clienteEmail || '',
+          data: a.data, status: a.status, servico: a.servico
+        }));
+      } else {
+        const { data, error } = await DB.client.from('bookings')
+          .select('customer_name,customer_phone,customer_email,booking_date,status,service_name')
+          .order('booking_date', { ascending: false }).limit(2000);
+        if (error) throw error;
+        reservas = (data || []).map(x => ({
+          nome: x.customer_name, tel: x.customer_phone, email: x.customer_email || '',
+          data: x.booking_date, status: x.status, servico: x.service_name
+        }));
+      }
+    } catch {
+      caixa.innerHTML = '<p class="vazio">Não foi possível carregar os clientes agora.</p>';
+      return;
+    }
+    const hoje = iso(new Date());
+    const porCliente = new Map();
+    for (const r of reservas) {
+      if (r.status === 'cancelled') continue;
+      const chave = (r.tel || r.email || r.nome || '').replace(/\D/g, '') || r.email;
+      if (!chave) continue;
+      const atual = porCliente.get(chave) ||
+        { nome: r.nome, tel: r.tel, email: r.email, ultima: '', futuro: false, visitas: 0 };
+      atual.email = atual.email || r.email;
+      if (r.data >= hoje && r.status === 'confirmed') atual.futuro = true;
+      if (r.data < hoje) {
+        atual.visitas++;
+        if (r.data > atual.ultima) { atual.ultima = r.data; atual.servico = r.servico; }
+      }
+      porCliente.set(chave, atual);
+    }
+    const sumidos = [...porCliente.values()]
+      .filter(c => c.ultima && !c.futuro)
+      .map(c => ({ ...c, dias: Math.floor((new Date(hoje) - new Date(c.ultima)) / 86400000) }))
+      .filter(c => c.dias >= limite)
+      .sort((a, b) => b.dias - a.dias);
+
+    if (!sumidos.length) {
+      caixa.innerHTML = `<p class="vazio">Nenhum cliente sumido há ${limite} dias ou mais. ` +
+        'Quando alguém passar do prazo sem marcar, aparece aqui.</p>';
+      return;
+    }
+    caixa.innerHTML = sumidos.map(c => {
+      const msg = encodeURIComponent(mensagemRetorno(c));
+      const tel = String(c.tel || '').replace(/\D/g, '');
+      const whats = tel ? `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener"
+        href="https://wa.me/55${tel}?text=${msg}">Chamar no WhatsApp</a>` : '';
+      const email = c.email ? `<a class="btn btn-ghost btn-sm"
+        href="mailto:${esc(c.email)}?subject=${encodeURIComponent('Estamos com saudades! Bora marcar um corte?')}&body=${msg}">Enviar e-mail</a>` : '';
+      return `<article class="reserva">
+        <div class="reserva-topo"><strong>${esc(c.nome)}</strong>
+          <span class="tag">${c.dias} dias sem vir</span></div>
+        <p>Última visita: ${dataBR(c.ultima)}${c.servico ? ' · ' + esc(c.servico) : ''}
+          · ${c.visitas} visita(s) registrada(s)</p>
+        <p>${esc(c.tel || '')}${c.email ? ' · ' + esc(c.email) : ''}</p>
+        <div class="acoes">${whats}${email}</div>
+      </article>`;
+    }).join('');
+  }
+  $('#sumidosDias')?.addEventListener('change', carregarSumidos);
+
   /* ---------- remarcar com calendário e horários do site ---------- */
   let remarcarEstado = null;
 
@@ -442,6 +661,8 @@
     $('#sair').hidden = demo;
     montarSelects();
     carregar();
+    carregarSumidos();
+    carregarExtras();
   }
 
   /* ---------- login ---------- */

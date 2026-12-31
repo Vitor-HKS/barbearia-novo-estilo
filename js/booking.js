@@ -86,8 +86,7 @@
         const dia = iso(d), livre = horarios(dia).some(h => h.livre);
         const b = escolha(st.dia === dia, () => marcar('dia', dia),
           info(dataBR(dia, { day: '2-digit', month: '2-digit' }), dataBR(dia, { weekday: 'short' })));
-        b.disabled = !livre;
-        b.setAttribute('aria-label', dataBR(dia) + (livre ? '' : ', indisponível'));
+        b.setAttribute('aria-label', dataBR(dia) + (livre ? '' : ', lotado, lista de espera'));
         botoes.push(b);
       }
       return [el('h3', {}, 'Qual dia?'), el('div', { className: 'grid' }, ...botoes)];
@@ -104,7 +103,31 @@
               if (!h.livre) b.setAttribute('aria-label', h.hora + ', ocupado');
               return b;
             }))
-          : el('p', {}, 'Não há horários livres neste dia. Volte e escolha outra data.'),
+          : el('div', {},
+              el('p', {}, 'Este dia está lotado. Entre na lista de espera: se abrir uma vaga, a barbearia te chama no WhatsApp.'),
+              (() => {
+                const nomeE = el('input', { placeholder: 'Seu nome', value: st.nome || '' });
+                const telE = el('input', { placeholder: 'Telefone com DDD', type: 'tel', value: st.tel || '' });
+                const btnE = el('button', { type: 'button', className: 'btn' }, 'Entrar na lista de espera');
+                btnE.onclick = async () => {
+                  if (nomeE.value.trim().length < 2 || telE.value.replace(/\D/g, '').length < 10) {
+                    erro.textContent = 'Informe nome e telefone com DDD para a lista de espera.';
+                    return;
+                  }
+                  btnE.disabled = true;
+                  try {
+                    await DB.entrarListaEspera({ proId: st.pro.id, servico: st.servico.nome,
+                      data: st.dia, nome: nomeE.value.trim(), tel: telE.value });
+                    btnE.textContent = 'Você entrou na lista de espera';
+                  } catch {
+                    btnE.disabled = false;
+                    erro.textContent = 'Não foi possível entrar na lista agora.';
+                  }
+                };
+                return el('form', { noValidate: true, onsubmit: e => e.preventDefault() },
+                  el('label', { className: 'field' }, 'Nome', nomeE),
+                  el('label', { className: 'field' }, 'Telefone com DDD', telE), btnE);
+              })()),
         C.horariosConfirmados ? null : el('p', { className: 'note' }, 'Horários provisórios, sujeitos a confirmação.')];
     },
 
@@ -121,7 +144,19 @@
       const form = el('form', { noValidate: true, onsubmit: e => { e.preventDefault(); confirmar(); } },
         el('label', { className: 'field' }, 'Seu nome', nome),
         el('label', { className: 'field' }, 'Telefone com DDD', tel));
-      return [el('h3', {}, 'Seus dados'), form, tabela(st.agora()),
+      const pix = C.pix || {};
+      const precisaSinal = pix.chave && st.servico.preco >= (pix.servicosAcimaDe || 200);
+      const sinal = precisaSinal
+        ? el('div', { className: 'note' },
+            el('p', {}, `Este serviço pede sinal de ${pix.percentual}% via Pix para segurar o horário: ` +
+              dinheiro(st.servico.preco * pix.percentual / 100) + '.'),
+            el('p', {}, 'Chave Pix: ' + pix.chave),
+            el('button', { type: 'button', className: 'btn btn-ghost btn-sm',
+              onclick: ev => { navigator.clipboard?.writeText(pix.chave);
+                ev.target.textContent = 'Chave copiada'; } }, 'Copiar chave Pix'),
+            el('p', {}, 'Depois de pagar, confirme o agendamento e envie o comprovante no WhatsApp da barbearia.'))
+        : null;
+      return [el('h3', {}, 'Seus dados'), form, tabela(st.agora()), sinal,
         el('p', { className: 'note' }, DB.modo === 'supabase'
           ? 'Seu nome e telefone vão só para a barbearia, para confirmar o horário.'
           : 'Modo demonstração: seu nome e telefone ficam salvos neste navegador.')];
@@ -187,7 +222,10 @@
     try {
       // O banco confere o conflito de novo ao gravar: se outro cliente
       // pegou o horário segundos antes, esta reserva é recusada.
-      const novo = await DB.criarReserva({ ...resumoAtual(), nome, tel: st.tel });
+      const pix = C.pix || {};
+      const sinal = pix.chave && st.servico.preco >= (pix.servicosAcimaDe || 200)
+        ? Math.round(st.servico.preco * pix.percentual) / 100 : 0;
+      const novo = await DB.criarReserva({ ...resumoAtual(), nome, tel: st.tel, sinal });
       DB.salvarMinhaReserva(novo);
       st.final = novo;
       await carregarOcupados();
@@ -313,6 +351,7 @@
       ? 'Crie sua conta grátis para acompanhar e cancelar seus agendamentos com segurança.'
       : 'Entre para ver e cancelar seus agendamentos em qualquer aparelho.';
     $('#authCampoNome').hidden = !cadastro;
+    $('#authCampoNiver').hidden = !cadastro;
     $('#authCampoTel').hidden = !cadastro;
     $('#authSubmit').textContent = cadastro ? 'Criar conta' : 'Entrar';
     $('#authTrocaTexto').textContent = cadastro
@@ -356,7 +395,8 @@
         const nome = f.querySelector('[name=nome]').value.trim();
         const telefone = f.querySelector('[name=telefone]').value.trim();
         if (nome.length < 2) throw new Error('NOME_INVALIDO');
-        const r = await DB.cadastrar({ nome, email, telefone, senha });
+        const aniversario = f.querySelector('[name=aniversario]').value;
+        const r = await DB.cadastrar({ nome, email, telefone, senha, aniversario });
         if (r.precisaConfirmar) {
           $('#authOk').textContent =
             'Conta criada! Enviamos um link de confirmação para o seu e-mail. ' +

@@ -1,0 +1,113 @@
+BARBEARIA NOVO ESTILO
+
+COMO ABRIR
+Extraia o zip mantendo as pastas. Abra index.html no navegador, ou use o Live Server no VS Code.
+A área do barbeiro fica em admin.html (link "Área do barbeiro" no rodapé do site).
+
+ONDE FICA CADA ARQUIVO
+novo-estilo/
+  index.html              página do site
+  admin.html              área do barbeiro (agenda, reservas e bloqueios)
+  css/style.css           visual e responsividade do site
+  css/admin.css           visual da área do barbeiro
+  js/config.js            DADOS EDITÁVEIS (contato, horários, equipe, serviços, Supabase)
+  js/db.js                camada de dados (Supabase ou demonstração local)
+  js/main.js              menu, listas, galeria e animações
+  js/booking.js           agendamento do cliente
+  js/admin.js             painel do barbeiro
+  supabase/schema.sql     banco de dados: tabelas, regras de segurança e funções
+  assets/images/          fotos (.webp)
+  assets/icons/logo.svg   logo da barbearia (vetor, nítida em qualquer tamanho)
+  assets/icons/favicon.svg  ícone da aba (mesma logo)
+
+AGENDAMENTO COMPARTILHADO + ADMIN (Supabase)
+Sem configurar o Supabase, o site roda em MODO DEMONSTRAÇÃO: as reservas
+ficam só no navegador de cada cliente, um cliente não vê a reserva do
+outro, e o admin abre sem senha mostrando as reservas deste aparelho.
+Serve para testar a tela, não para uso real.
+
+Para uso real (horário reservado some para os outros clientes e o
+barbeiro vê tudo no admin com login):
+1. Crie um projeto gratuito em supabase.com.
+2. No SQL Editor, cole e rode o arquivo supabase/schema.sql inteiro.
+3. Authentication > Users > Add user: crie o e-mail e a senha do
+   barbeiro (marque "Auto Confirm User").
+4. No SQL Editor, libere esse usuário como admin (troque o e-mail):
+   insert into public.admins (user_id, email)
+   select id, email from auth.users where email = 'barbeiro@exemplo.com';
+5. Authentication > Providers > Email: deixe "Allow new users to
+   sign up" LIGADO para o cliente criar conta no site. Isso não dá
+   acesso ao admin: só quem estiver na tabela admins vê a agenda.
+6. Em js/config.js, preencha supabase.url e supabase.anonKey
+   (Settings > API do projeto). A anon key pode ficar no código;
+   NUNCA coloque a service_role key no site.
+7. Publique o site (Netlify, Vercel etc.) e teste: faça uma reserva
+   pelo celular e abra o admin em outro aparelho — ela tem que
+   aparecer, e o horário tem que sumir para um segundo cliente.
+
+CONTA DO CLIENTE
+O cliente pode criar conta grátis no site (botão "Entrar" no topo) com
+nome, telefone, e-mail e senha. Logado, as reservas dele ficam ligadas
+à conta: em "Meus agendamentos" ele vê e cancela só as dele, em
+qualquer aparelho, e nome/telefone já vêm preenchidos ao agendar.
+Sem login, ele ainda consegue agendar como visitante, mas "Meus
+agendamentos" mostra só as reservas feitas naquele aparelho.
+No Supabase, deixe "Allow new users to sign up" ligado para o cliente
+se cadastrar (e "Confirm email" se quiser confirmação por e-mail).
+Quem já tinha rodado o schema.sql antes roda também o arquivo
+supabase/migracao-contas-clientes.sql.
+
+CLIENTES SUMIDOS E E-MAIL AUTOMÁTICO DE RETORNO
+No admin, a seção "Clientes sumidos" lista quem já cortou, não tem
+horário futuro e passou de 21/30/45 dias sem vir, com botões de
+WhatsApp e e-mail já com a mensagem "estamos com saudades, bora
+marcar um corte?" pronta.
+Para esse e-mail sair SOZINHO, sem o barbeiro clicar:
+1. Crie conta no Resend (resend.com) e verifique o domínio da
+   barbearia. O plano grátis cobre uma barbearia com folga.
+2. Publique a função supabase/functions/lembrete-retorno
+   (supabase functions deploy lembrete-retorno) e cadastre os
+   secrets RESEND_API_KEY, EMAIL_REMETENTE, SITE_URL e CRON_SECRET.
+3. Rode supabase/agendar-lembrete.sql trocando projeto e segredo.
+Todo dia às 10h o sistema procura quem sumiu há 30 dias, manda o
+e-mail e registra o envio para não repetir. Só recebe quem tem conta
+com e-mail no site.
+
+O QUE O BARBEIRO FAZ NO ADMIN
+- Vê as reservas do dia (cliente, telefone com link de WhatsApp,
+  serviço, valor, barbeiro), com filtro por dia e por barbeiro.
+- Conclui, cancela (libera o horário), reativa e remarca reservas.
+  Ao remarcar, abre o WhatsApp do cliente com a mensagem pronta
+  informando o novo dia e horário para ele confirmar. A escolha do
+  novo dia e horário é feita num calendário no visual do site,
+  mostrando só os horários livres daquele barbeiro.
+- Bloqueia horários (folga, almoço, feriado): o período bloqueado
+  some das opções do cliente na hora.
+
+ANTES DE PUBLICAR
+1. Em js/config.js: confirmar horários (e marcar horariosConfirmados: true), WhatsApp,
+   Instagram, nomes/funções/fotos dos barbeiros e avaliações reais.
+2. Cadastrar feriados em datasFechadas (ou bloquear pelo admin).
+3. As fotos já estão nos originais em alta resolução do Booksy (até 1400px).
+   Se a barbearia tiver fotos ainda melhores, basta trocar mantendo os nomes.
+4. Ter autorização de uso de imagem de quem aparece nas fotos.
+5. Os textos de descrição dos serviços são sugestões; revise com a barbearia.
+6. A nota e o total de avaliações também aparecem escritos no index.html.
+
+
+FASES 1, 2 E 3 — O QUE JÁ ESTÁ NO SITE
+Fase 1: SEO local (título, descrição, dados estruturados da barbearia,
+robots.txt e sitemap.xml — troque SEU-DOMINIO pelo domínio real),
+botão de avaliações no Google, página de privacidade (LGPD) e seção
+"Lembrar clientes de amanhã" no admin com WhatsApp pronto.
+Fase 2: lembrete automático da véspera por e-mail (função
+lembrete-horario), sinal via Pix em serviços caros (preencha a chave
+em config.js > pix), pacotes e cartão fidelidade digital, lista de
+espera em dia lotado, relatórios de 30 dias e histórico do cliente
+no admin.
+Fase 3: site instalável como aplicativo no celular (PWA, botão
+"Instalar o app"), faixa de promoção configurável, aniversariantes
+do mês no admin e geração de vale-presente com código único.
+O que depende de vocês: criar o projeto Supabase e preencher as
+chaves, registrar o domínio, hospedar (Netlify/Vercel) e verificar
+o domínio no Resend para os e-mails automáticos.

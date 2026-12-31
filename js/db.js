@@ -16,6 +16,8 @@
   const CHAVE_MINHAS = 'novoEstilo.minhasReservas.v1';
   const CHAVE_USUARIOS = 'novoEstilo.usuariosDemo.v1';
   const CHAVE_SESSAO = 'novoEstilo.sessaoDemo.v1';
+  const CHAVE_ESPERA = 'novoEstilo.listaEspera.v1';
+  const CHAVE_VALES = 'novoEstilo.valesPresente.v1';
 
   const lerLocal = chave => {
     try {
@@ -48,7 +50,7 @@
   window.DB = {
     modo: configurado ? 'supabase' : 'demo',
     client,
-    chaves: { reservas: CHAVE_RESERVAS, bloqueios: CHAVE_BLOQUEIOS, minhas: CHAVE_MINHAS },
+    chaves: { reservas: CHAVE_RESERVAS, bloqueios: CHAVE_BLOQUEIOS, minhas: CHAVE_MINHAS, espera: CHAVE_ESPERA, vales: CHAVE_VALES },
     lerLocal,
     gravarLocal,
 
@@ -104,7 +106,8 @@
         p_booking_date: r.data,
         p_start_time: r.hora,
         p_customer_name: r.nome,
-        p_customer_phone: r.tel.replace(/\D/g, '')
+        p_customer_phone: r.tel.replace(/\D/g, ''),
+        p_deposit_amount: r.sinal || 0
       });
       if (error) {
         if (/HORARIO_OCUPADO|exclusion|overlap/i.test(error.message || '')) throw new Error('HORARIO_OCUPADO');
@@ -134,29 +137,29 @@
         const sessao = lerObjeto(CHAVE_SESSAO);
         if (!sessao) return null;
         const u = lerLocal(CHAVE_USUARIOS).find(x => x.email === sessao.email);
-        return u ? { id: u.email, email: u.email, nome: u.nome, telefone: u.telefone } : null;
+        return u ? { id: u.email, email: u.email, nome: u.nome, telefone: u.telefone, aniversario: u.aniversario || '' } : null;
       }
       const { data } = await client.auth.getSession();
       const user = data.session && data.session.user;
       if (!user) return null;
       const meta = user.user_metadata || {};
       return { id: user.id, email: user.email,
-               nome: meta.nome || '', telefone: meta.telefone || '' };
+               nome: meta.nome || '', telefone: meta.telefone || '', aniversario: meta.aniversario || '' };
     },
 
-    async cadastrar({ nome, email, telefone, senha }) {
+    async cadastrar({ nome, email, telefone, senha, aniversario }) {
       email = email.trim().toLowerCase();
       if (!configurado) {
         const usuarios = lerLocal(CHAVE_USUARIOS);
         if (usuarios.some(u => u.email === email)) throw new Error('EMAIL_EM_USO');
-        usuarios.push({ nome, email, telefone, senhaHash: await hashSenha(senha) });
+        usuarios.push({ nome, email, telefone, aniversario: aniversario || '', senhaHash: await hashSenha(senha) });
         gravarLocal(CHAVE_USUARIOS, usuarios);
         gravarLocal(CHAVE_SESSAO, { email });
         return { precisaConfirmar: false };
       }
       const { data, error } = await client.auth.signUp({
         email, password: senha,
-        options: { data: { nome, telefone } }
+        options: { data: { nome, telefone, aniversario: aniversario || '' } }
       });
       if (error) {
         if (/already|registered|exists/i.test(error.message || '')) throw new Error('EMAIL_EM_USO');
@@ -208,6 +211,37 @@
     },
     salvarMinhaReserva(r) { gravarLocal(CHAVE_MINHAS, [...lerLocal(CHAVE_MINHAS), r]); },
     removerMinhaReserva(id) { gravarLocal(CHAVE_MINHAS, lerLocal(CHAVE_MINHAS).filter(a => a.id !== id)); },
+
+    /* Lista de espera: cliente entra na fila de um dia lotado. */
+    async entrarListaEspera(item) {
+      if (!configurado) {
+        const lista = lerLocal(CHAVE_ESPERA);
+        lista.push({ ...item, id: Date.now().toString(36), status: 'waiting' });
+        gravarLocal(CHAVE_ESPERA, lista);
+        return;
+      }
+      const { error } = await client.rpc('join_waitlist', {
+        p_professional_id: item.proId, p_service_name: item.servico,
+        p_wanted_date: item.data, p_customer_name: item.nome,
+        p_customer_phone: item.tel.replace(/\D/g, '')
+      });
+      if (error) throw error;
+    },
+
+    /* Vale-presente: gera código único (admin) */
+    async gerarValePresente(valor) {
+      const codigo = 'NE-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+      if (!configurado) {
+        const lista = lerLocal(CHAVE_VALES);
+        lista.push({ codigo, valor, status: 'active' });
+        gravarLocal(CHAVE_VALES, lista);
+        return codigo;
+      }
+      const { error } = await client.from('gift_cards')
+        .insert({ code: codigo, amount: valor });
+      if (error) throw error;
+      return codigo;
+    },
 
     emMin,
     emHora

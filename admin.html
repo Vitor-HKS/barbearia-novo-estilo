@@ -68,6 +68,52 @@
       <h2 class="admin-h2">Reservas do dia</h2>
       <div id="listaReservas"></div>
 
+      <h2 class="admin-h2">Lembrar clientes de amanhã</h2>
+      <p class="note">Quem tem horário amanhã, com botão de WhatsApp e mensagem pronta.
+        Com o Supabase ligado, o lembrete também sai sozinho por e-mail na véspera.</p>
+      <div id="listaAmanha"></div>
+
+      <h2 class="admin-h2">Relatórios (últimos 30 dias)</h2>
+      <div class="cards" id="relatorios"></div>
+
+      <h2 class="admin-h2">Histórico do cliente</h2>
+      <form id="historicoForm" class="card bloqueio-form">
+        <label class="grow">Telefone ou nome
+          <input type="text" id="historicoBusca" placeholder="Ex.: 99999-0000 ou João">
+        </label>
+        <button class="btn btn-sm" type="submit">Buscar</button>
+      </form>
+      <div id="historicoResultado"></div>
+
+      <h2 class="admin-h2">Lista de espera</h2>
+      <div id="listaEspera"></div>
+
+      <h2 class="admin-h2">Aniversariantes do mês</h2>
+      <div id="listaAniversarios"></div>
+
+      <h2 class="admin-h2">Vale-presente</h2>
+      <form id="valeForm" class="card bloqueio-form">
+        <label>Valor (R$) <input type="number" id="valeValor" min="10" step="10" value="80"></label>
+        <button class="btn btn-sm" type="submit">Gerar código</button>
+        <p class="note" id="valeResultado"></p>
+      </form>
+
+      <div class="bloco-head">
+        <h2 class="admin-h2">Clientes sumidos</h2>
+        <label class="sumidos-filtro">Sem vir há
+          <select id="sumidosDias">
+            <option value="21">21 dias</option>
+            <option value="30" selected>30 dias</option>
+            <option value="45">45 dias</option>
+          </select>
+        </label>
+      </div>
+      <p class="note">Quem já cortou aqui, não tem horário marcado e passou do prazo.
+        Chame de volta pelo WhatsApp ou e-mail com a mensagem pronta.
+        Com o Supabase ligado, esse aviso também pode sair sozinho por e-mail
+        (veja o LEIA-ME).</p>
+      <div id="listaSumidos"></div>
+
       <h2 class="admin-h2">Bloquear horário</h2>
       <form id="bloqueioForm" class="card bloqueio-form">
         <label>Barbeiro <select id="bloqPro" required></select></label>

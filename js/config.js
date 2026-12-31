@@ -5,12 +5,31 @@ window.CONFIG = {
   nome: 'Barbearia Novo Estilo',
   endereco: 'R. São Felicíssimo, 20, Betânia, Belo Horizonte - MG',
   nota: '5.0',
-  totalAvaliacoes: 290,
+  totalAvaliacoes: 291,
 
   // Só números com DDI e DDD, ex.: '5531999999999'. Vazio = botão oculto.
   whatsapp: '',
   // Perfil do Instagram (URL completa). Vazio = link oculto.
   instagram: '',
+  // URL pública do site depois de hospedar (para SEO e e-mails).
+  siteUrl: '',
+  // Link do perfil da barbearia no Google (Maps/Avaliações).
+  googlePerfil: 'https://www.google.com/maps/search/?api=1&query=Barbearia+Novo+Estilo+R.+S%C3%A3o+Felic%C3%ADssimo+20+Bet%C3%A2nia+Belo+Horizonte',
+
+  // Sinal via Pix para serviços caros (segura o horário e reduz falta).
+  // Preencha a chave Pix da barbearia para ativar na tela de agendamento.
+  pix: { chave: '', percentual: 30, servicosAcimaDe: 200 },
+
+  // Pacotes vendidos na seção "Pacotes" do site.
+  pacotes: [
+    { nome: 'Pacote 5 cortes', preco: 170, detalhe: '5 cortes por R$ 34 cada (economia de R$ 30)' },
+    { nome: 'Pacote corte + barba', preco: 320, detalhe: '5 atendimentos completos (economia de R$ 80)' },
+    { nome: 'Vale-presente', preco: 80, detalhe: 'Um corte + barba para presentear quem você gosta' }
+  ],
+  // Cartão fidelidade digital: a cada X visitas, a próxima é grátis.
+  fidelidade: { visitasParaPremio: 10, premio: 'um corte grátis' },
+  // Promoção exibida no topo do site. Vazio = sem faixa.
+  promocao: 'Terça do corte: 15% de desconto agendando pelo site',
 
   // SUPABASE (banco compartilhado + login do admin).
   // Preencha com os dados do seu projeto (Settings > API).
@@ -48,7 +67,8 @@ window.CONFIG = {
     { id: 'corte-barba', nome: 'Corte e barba',              preco: 80, minutos: 60, desc: 'Cabelo e barba no mesmo atendimento.' },
     { id: 'barba',       nome: 'Barba com toalha quente',    preco: 40, minutos: 30, desc: 'Toalha quente, desenho e navalha.' },
     { id: 'sobr',        nome: 'Sobrancelha',                preco: 20, minutos: 10, desc: 'Limpeza e desenho rápido.' },
-    { id: 'completo',    nome: 'Corte, barba e sobrancelha', preco: 90, minutos: 70, desc: 'O cuidado completo, do topo ao queixo.' }
+    { id: 'completo',    nome: 'Corte, barba e sobrancelha', preco: 90, minutos: 70, desc: 'O cuidado completo, do topo ao queixo.' },
+    { id: 'protese',     nome: 'Aplicação de prótese capilar', preco: 1500, minutos: 150, desc: 'Aplicação completa com acabamento natural. Requer sinal via Pix.' }
   ],
 
   // Troque pelos nomes, funções e fotos reais. Não mude o "id" depois

@@ -93,3 +93,7 @@ input[type=date],input[type=time],select,.bloqueio-form input[type=text]{
   .cal-dia{min-height:42px}
   .login-card{margin:16px auto;padding:20px}
 }
+.sumidos-filtro{display:flex;align-items:center;gap:8px;color:var(--cinza);font-size:.9rem}
+.sumidos-filtro select{background:#0d0d10;border:1px solid var(--linha);color:var(--texto);
+  border-radius:8px;padding:8px 10px;font:inherit}
+.bloco-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}

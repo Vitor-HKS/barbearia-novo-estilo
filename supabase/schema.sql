@@ -37,6 +37,7 @@ create table if not exists public.bookings (
   end_time time generated always as
     (start_time + make_interval(mins => duration_minutes)) stored,
   customer_user_id uuid references auth.users (id) on delete set null,
+  customer_email text,
   customer_name text not null check (char_length(trim(customer_name)) >= 2),
   customer_phone text not null check (customer_phone ~ '^[0-9]{10,11}$'),
   status text not null default 'confirmed'
@@ -196,7 +197,8 @@ create or replace function public.create_booking(
   p_booking_date date,
   p_start_time time,
   p_customer_name text,
-  p_customer_phone text
+  p_customer_phone text,
+  p_deposit_amount numeric default 0
 )
 returns uuid
 language plpgsql
@@ -238,12 +240,17 @@ begin
   insert into public.bookings (
     professional_id, professional_name, service_id, service_name,
     price, duration_minutes, booking_date, start_time,
-    customer_user_id, customer_name, customer_phone
+    customer_user_id, customer_email, customer_birthdate, customer_name, customer_phone, deposit_amount
   ) values (
     p_professional_id, p_professional_name, p_service_id, p_service_name,
     p_price, p_duration_minutes, p_booking_date, p_start_time,
-    auth.uid(), trim(p_customer_name),
-    regexp_replace(p_customer_phone, '\D', '', 'g')
+    auth.uid(),
+    (select email from auth.users where id = auth.uid()),
+    (select nullif(raw_user_meta_data->>'aniversario', '')::date
+       from auth.users where id = auth.uid()),
+    trim(p_customer_name),
+    regexp_replace(p_customer_phone, '\D', '', 'g'),
+    coalesce(p_deposit_amount, 0)
   )
   returning id into v_id;
 
@@ -271,7 +278,7 @@ end;
 $$;
 
 grant execute on function public.get_unavailable(text, date, date) to anon, authenticated;
-grant execute on function public.create_booking(text, text, text, text, numeric, int, date, time, text, text) to anon, authenticated;
+grant execute on function public.create_booking(text, text, text, text, numeric, int, date, time, text, text, numeric) to anon, authenticated;
 grant execute on function public.cancel_booking(uuid, text) to anon, authenticated;
 
 -- =========================================================
@@ -291,3 +298,90 @@ grant execute on function public.cancel_booking(uuid, text) to anon, authenticat
 --    Quem não é admin nunca enxerga a agenda dos outros: as regras
 --    acima só liberam as reservas da própria conta.
 -- =========================================================
+
+
+-- ------------------------------------------------------------
+-- Lembrete de retorno ("estamos com saudades")
+-- Guarda para quem o e-mail automático já foi enviado, para o
+-- cliente não receber o mesmo aviso várias vezes.
+-- ------------------------------------------------------------
+create table if not exists public.lembretes_retorno (
+  id bigint generated always as identity primary key,
+  customer_phone text not null,
+  customer_email text,
+  ultima_visita date not null,
+  enviado_em timestamptz not null default now(),
+  unique (customer_phone, ultima_visita)
+);
+alter table public.lembretes_retorno enable row level security;
+drop policy if exists "admin ve lembretes" on public.lembretes_retorno;
+create policy "admin ve lembretes"
+  on public.lembretes_retorno for select
+  to authenticated
+  using (public.is_admin());
+
+-- ------------------------------------------------------------
+-- Fase 2/3: lista de espera, vale-presente, sinal Pix,
+-- aniversário e lembrete automático da véspera.
+-- ------------------------------------------------------------
+alter table public.bookings add column if not exists deposit_amount numeric(10,2) default 0;
+alter table public.bookings add column if not exists customer_birthdate date;
+
+create table if not exists public.waitlist (
+  id uuid primary key default gen_random_uuid(),
+  professional_id text not null,
+  service_name text not null,
+  wanted_date date not null,
+  customer_name text not null,
+  customer_phone text not null,
+  status text not null default 'waiting'
+    check (status in ('waiting', 'notified', 'booked', 'expired')),
+  created_at timestamptz not null default now()
+);
+alter table public.waitlist enable row level security;
+drop policy if exists "admin gerencia lista de espera" on public.waitlist;
+create policy "admin gerencia lista de espera"
+  on public.waitlist for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+create or replace function public.join_waitlist(
+  p_professional_id text, p_service_name text, p_wanted_date date,
+  p_customer_name text, p_customer_phone text
+) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare v_id uuid;
+begin
+  insert into public.waitlist (professional_id, service_name, wanted_date,
+    customer_name, customer_phone)
+  values (p_professional_id, p_service_name, p_wanted_date,
+    trim(p_customer_name), regexp_replace(p_customer_phone, '\D', '', 'g'))
+  returning id into v_id;
+  return v_id;
+end $$;
+revoke all on function public.join_waitlist(text,text,date,text,text) from public;
+grant execute on function public.join_waitlist(text,text,date,text,text)
+  to anon, authenticated;
+
+create table if not exists public.gift_cards (
+  code text primary key,
+  amount numeric(10,2) not null check (amount > 0),
+  status text not null default 'active'
+    check (status in ('active', 'redeemed', 'cancelled')),
+  created_at timestamptz not null default now(),
+  redeemed_at timestamptz
+);
+alter table public.gift_cards enable row level security;
+drop policy if exists "admin gerencia vales" on public.gift_cards;
+create policy "admin gerencia vales"
+  on public.gift_cards for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+create table if not exists public.lembretes_horario (
+  booking_id uuid primary key references public.bookings (id) on delete cascade,
+  enviado_em timestamptz not null default now()
+);
+alter table public.lembretes_horario enable row level security;
+drop policy if exists "admin ve lembretes de horario" on public.lembretes_horario;
+create policy "admin ve lembretes de horario"
+  on public.lembretes_horario for select to authenticated
+  using (public.is_admin());
