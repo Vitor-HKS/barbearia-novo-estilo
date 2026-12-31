@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Barbearia Novo Estilo | Agende seu horário no Betânia, BH</title>
+  <meta name="description" content="Barbearia Novo Estilo, no Betânia, Belo Horizonte. Corte, barba e sobrancelha com horário marcado. Nota 5.0 em 290 avaliações.">
+  <meta name="theme-color" content="#0c0c0d">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,500&family=Manrope:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/db.js" defer></script>
+  <script src="js/main.js" defer></script>
+  <script src="js/booking.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="top" id="topo">
+    <div class="wrap top-in">
+      <a class="logo" href="#inicio"><img src="assets/icons/logo.svg" alt="Logo da Barbearia Novo Estilo" width="42" height="42"><span>Novo Estilo<small>Barbearia</small></span></a>
+      <button class="menu-btn" aria-expanded="false" aria-controls="menu"><span></span><span></span><span class="sr">Menu</span></button>
+      <nav id="menu" aria-label="Principal">
+        <a href="#servicos">Serviços</a><a href="#galeria">Galeria</a><a href="#equipe">Profissionais</a>
+        <a href="#avaliacoes">Avaliações</a><a href="#contato">Contato</a>
+      </nav>
+      <button class="btn btn-ghost btn-sm" id="contaBtn" type="button">Entrar</button>
+      <button class="btn btn-sm" data-agendar>Agendar</button>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="hero" id="inicio">
+      <div class="wrap hero-in">
+        <div class="hero-txt">
+          <p class="rating"><span class="stars" aria-hidden="true">★★★★★</span> <b>5.0</b> em 290 avaliações</p>
+          <h1>Seu novo estilo <em>começa na cadeira.</em></h1>
+          <p class="lead">Corte, barba e sobrancelha com hora marcada no Betânia. Escolha o serviço, o profissional e o horário.</p>
+          <div class="actions">
+            <button class="btn" data-agendar>Agendar horário</button>
+            <a class="btn btn-ghost" href="#servicos">Ver preços</a>
+          </div>
+          <p class="addr">R. São Felicíssimo, 20 · Betânia, Belo Horizonte</p>
+        </div>
+        <figure class="hero-img">
+          <img src="assets/images/salao-hero.webp" alt="Salão da Barbearia Novo Estilo com poltronas de couro preto e espelhos" width="418" height="765" fetchpriority="high">
+        </figure>
+      </div>
+    </section>
+
+    <section id="servicos" class="sec">
+      <div class="wrap">
+        <header class="head"><h2>Serviços</h2><p>Preço e duração à vista. Toque em reservar para escolher o horário.</p></header>
+        <ul class="services" id="listaServicos"></ul>
+      </div>
+    </section>
+
+    <section id="galeria" class="sec sec-graf">
+      <div class="wrap">
+        <header class="head"><h2>Galeria</h2><p>A casa e o trabalho feito nela. Toque para ampliar.</p></header>
+        <div class="gallery" id="gallery">
+          <button><img loading="lazy" width="1050" height="1400" src="assets/images/corte-riscado.webp" alt="Degradê com risco desenhado na lateral"></button>
+          <button><img loading="lazy" width="1050" height="1400" src="assets/images/entrada-vidro.webp" alt="Entrada com porta de vidro e salão ao fundo"></button>
+          <button><img loading="lazy" width="1050" height="1400" src="assets/images/barbeiro-maquina.webp" alt="Barbeiro finalizando corte com máquina"></button>
+          <button><img loading="lazy" width="1400" height="1050" src="assets/images/barba-detalhe.webp" alt="Acabamento de barba com luvas"></button>
+          <button><img loading="lazy" width="1050" height="1400" src="assets/images/platinado.webp" alt="Cabelo platinado finalizado"></button>
+          <button><img loading="lazy" width="848" height="1400" src="assets/images/equipe-atendendo.webp" alt="Equipe atendendo clientes"></button>
+          <button><img loading="lazy" width="1050" height="1400" src="assets/images/barba-relaxando.webp" alt="Cliente relaxando na cadeira após a barba"></button>
+          <button><img loading="lazy" width="1050" height="1400" src="assets/images/barbeiro-pente.webp" alt="Barbeiro modelando cabelo crespo"></button>
+          <button><img loading="lazy" width="899" height="899" src="assets/images/salao-cadeiras.webp" alt="Cadeiras de barbeiro no salão"></button>
+          <button><img loading="lazy" width="1200" height="1200" src="assets/images/fachada.webp" alt="Fachada da barbearia com mesas na calçada"></button>
+          <button><img loading="lazy" width="1200" height="1200" src="assets/images/porta.webp" alt="Porta com o emblema da barbearia"></button>
+          <button><img loading="lazy" width="1080" height="720" src="assets/images/salao-fundo.webp" alt="Parede preta, luz azul no teto e lavatório"></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="equipe" class="sec">
+      <div class="wrap">
+        <header class="head"><h2>Profissionais</h2><p>Escolha quem vai cuidar do seu visual.</p></header>
+        <ul class="team" id="listaEquipe"></ul>
+      </div>
+    </section>
+
+    <section id="avaliacoes" class="sec sec-graf">
+      <div class="wrap reviews">
+        <div class="score">
+          <p class="big">5.0</p>
+          <p class="stars" role="img" aria-label="5 de 5 estrelas">★★★★★</p>
+          <p>290 avaliações</p>
+        </div>
+        <div>
+          <h2>Avaliações de clientes</h2>
+          <ul id="listaAvaliacoes" class="quotes"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="contato" class="sec">
+      <div class="wrap contact">
+        <div>
+          <h2>Horários</h2>
+          <table class="hours"><caption class="sr">Horários de funcionamento</caption><tbody id="listaHorarios"></tbody></table>
+          <p class="note" id="avisoHorarios">Horários provisórios, sujeitos a confirmação.</p>
+        </div>
+        <div>
+          <h2>Localização e contato</h2>
+          <address>R. São Felicíssimo, 20<br>Betânia, Belo Horizonte - MG</address>
+          <div class="actions">
+            <a class="btn btn-ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=R.+S%C3%A3o+Felic%C3%ADssimo,+20,+Bet%C3%A2nia,+Belo+Horizonte">Como chegar</a>
+            <a class="btn btn-ghost" id="linkWhats" target="_blank" rel="noopener" hidden>WhatsApp</a>
+            <a class="btn btn-ghost" id="linkInsta" target="_blank" rel="noopener" hidden>Instagram</a>
+          </div>
+          <iframe class="map" title="Mapa da Barbearia Novo Estilo" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=R.%20S%C3%A3o%20Felic%C3%ADssimo%2C%2020%2C%20Bet%C3%A2nia%2C%20Belo%20Horizonte&output=embed"></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <div><a class="logo" href="#inicio"><img src="assets/icons/logo.svg" alt="Logo da Barbearia Novo Estilo" width="42" height="42"><span>Novo Estilo<small>Barbearia</small></span></a><p>Corte, barba e sobrancelha com hora marcada.</p></div>
+      <nav aria-label="Rodapé"><a href="#servicos">Serviços</a><a href="#galeria">Galeria</a><a href="#equipe">Profissionais</a><a href="#avaliacoes">Avaliações</a><a href="#contato">Contato</a></nav>
+      <div><p>R. São Felicíssimo, 20<br>Betânia, Belo Horizonte</p><a class="link" href="admin.html">Área do barbeiro</a></div>
+    </div>
+    <p class="wrap copy">© <span id="ano"></span> Barbearia Novo Estilo · Desenvolvido por <a href="https://dsb-company.netlify.app/" target="_blank" rel="noopener">DSB Company</a></p>
+  </footer>
+
+  <dialog id="booking" aria-labelledby="bkTitulo">
+    <div class="bk-head">
+      <h2 id="bkTitulo">Agendar horário</h2>
+      <button class="x" data-fechar aria-label="Fechar">×</button>
+    </div>
+    <ol class="steps" id="bkSteps" aria-label="Etapas"></ol>
+    <div class="bk-body" id="bkBody"></div>
+    <p class="error" id="bkErro" role="alert"></p>
+    <div class="bk-foot" id="bkFoot">
+      <button class="btn btn-ghost" id="bkVoltar">Voltar</button>
+      <p id="bkResumo" aria-live="polite"></p>
+      <button class="btn" id="bkAvancar">Continuar</button>
+    </div>
+  </dialog>
+
+  <dialog id="auth" aria-labelledby="authTitulo">
+    <div class="bk-head">
+      <h2 id="authTitulo">Minha conta</h2>
+      <button class="x" data-auth-fechar aria-label="Fechar">×</button>
+    </div>
+    <div class="bk-body">
+      <div id="authLogado" hidden>
+        <p id="authSaudacao"></p>
+        <p class="note">Suas reservas ficam ligadas à sua conta: só você vê seus agendamentos, em qualquer aparelho.</p>
+        <div class="actions">
+          <button class="btn" type="button" data-meus>Meus agendamentos</button>
+          <button class="btn btn-ghost" type="button" id="authSair">Sair da conta</button>
+        </div>
+      </div>
+      <form id="authForm" novalidate>
+        <p class="note" id="authIntro">Entre para ver e cancelar seus agendamentos em qualquer aparelho.</p>
+        <label class="field" id="authCampoNome" hidden>Seu nome
+          <input name="nome" autocomplete="name" maxlength="60">
+        </label>
+        <label class="field" id="authCampoTel" hidden>Telefone com DDD
+          <input name="telefone" type="tel" autocomplete="tel-national" inputmode="numeric" placeholder="(31) 90000-0000">
+        </label>
+        <label class="field">E-mail
+          <input name="email" type="email" autocomplete="email" required>
+        </label>
+        <label class="field">Senha
+          <input name="senha" type="password" autocomplete="current-password" minlength="6" required>
+        </label>
+        <p class="error" id="authErro" role="alert"></p>
+        <p class="note" id="authOk" role="status"></p>
+        <button class="btn auth-submit" type="submit" id="authSubmit">Entrar</button>
+        <p class="auth-troca">
+          <span id="authTrocaTexto">Ainda não tem conta?</span>
+          <button class="link" type="button" id="authTroca">Criar conta grátis</button>
+        </p>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="lightbox" aria-label="Foto ampliada">
+    <button class="x" data-fechar aria-label="Fechar">×</button>
+    <img alt="">
+  </dialog>
+</body>
+</html>

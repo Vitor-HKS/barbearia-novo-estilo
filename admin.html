@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Área do barbeiro | Barbearia Novo Estilo</title>
+  <meta name="theme-color" content="#0c0c0d">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,500&family=Manrope:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/db.js" defer></script>
+  <script src="js/admin.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="logo" href="index.html"><img src="assets/icons/logo.svg" alt="Logo da Barbearia Novo Estilo" width="42" height="42"><span>Novo Estilo<small>Área do barbeiro</small></span></a>
+      <span class="modo" id="modo"></span>
+      <button class="btn btn-ghost btn-sm" id="sair" hidden>Sair</button>
+    </div>
+  </header>
+
+  <main class="wrap admin-main">
+    <!-- Login (Supabase) / entrada da demonstração -->
+    <section id="loginBox" class="card login-card" hidden>
+      <h1>Entrar</h1>
+      <p class="note" id="loginNote"></p>
+      <form id="loginForm">
+        <label class="field" id="campoEmail">E-mail
+          <input type="email" id="email" autocomplete="username" required>
+        </label>
+        <label class="field" id="campoSenha">Senha
+          <input type="password" id="senha" autocomplete="current-password" required>
+        </label>
+        <p class="error" id="loginErro" role="alert"></p>
+        <button class="btn" type="submit" id="loginBtn">Entrar</button>
+      </form>
+    </section>
+
+    <!-- Painel -->
+    <section id="painel" hidden>
+      <div class="painel-head">
+        <div>
+          <h1>Agenda</h1>
+          <p class="note" id="resumoDia"></p>
+        </div>
+        <div class="filtros">
+          <label>Dia
+            <button type="button" class="campo-btn" id="filtroDataBtn">Selecionar dia</button>
+            <input type="hidden" id="filtroData">
+          </label>
+          <label>Barbeiro
+            <select id="filtroPro"><option value="">Todos</option></select>
+          </label>
+          <button class="btn btn-ghost btn-sm" id="atualizar" type="button">Atualizar</button>
+        </div>
+      </div>
+
+      <p class="error" id="painelErro" role="alert"></p>
+
+      <div class="cards" id="stats"></div>
+
+      <h2 class="admin-h2">Reservas do dia</h2>
+      <div id="listaReservas"></div>
+
+      <h2 class="admin-h2">Bloquear horário</h2>
+      <form id="bloqueioForm" class="card bloqueio-form">
+        <label>Barbeiro <select id="bloqPro" required></select></label>
+        <label>Dia
+          <button type="button" class="campo-btn" id="bloqDataBtn">Selecionar dia</button>
+          <input type="hidden" id="bloqData">
+        </label>
+        <label>Das
+          <button type="button" class="campo-btn" id="bloqInicioBtn">--:--</button>
+          <input type="hidden" id="bloqInicio">
+        </label>
+        <label>Até
+          <button type="button" class="campo-btn" id="bloqFimBtn">--:--</button>
+          <input type="hidden" id="bloqFim">
+        </label>
+        <label class="grow">Motivo <input type="text" id="bloqMotivo" maxlength="80" placeholder="Folga, almoço, compromisso..."></label>
+        <button class="btn btn-sm" type="submit">Bloquear</button>
+      </form>
+      <div id="listaBloqueios"></div>
+
+      <p class="note rodape-admin">
+        Horário bloqueado ou reservado some das opções do cliente na hora.
+        Cancelar uma reserva libera o horário para outro cliente.
+      </p>
+    </section>
+  </main>
+
+  <dialog id="remarcarDialog" aria-labelledby="remarcarTitulo">
+    <div class="bk-head">
+      <h2 id="remarcarTitulo">Remarcar horário</h2>
+      <button class="x" id="remarcarFechar" aria-label="Fechar">×</button>
+    </div>
+    <div class="bk-body">
+      <p class="note" id="remarcarInfo"></p>
+      <h3 class="picker-h">Escolha o dia</h3>
+      <div id="remarcarCalendario"></div>
+      <h3 class="picker-h">Escolha o horário</h3>
+      <div id="remarcarHorarios"><p class="note">Selecione um dia para ver os horários livres.</p></div>
+      <p class="error" id="remarcarErro" role="alert"></p>
+    </div>
+    <div class="bk-foot">
+      <button class="btn btn-ghost" id="remarcarCancelar" type="button">Voltar</button>
+      <p id="remarcarResumo"></p>
+      <button class="btn" id="remarcarConfirmar" type="button" disabled>Confirmar novo horário</button>
+    </div>
+  </dialog>
+
+  <dialog id="calendarioDialog" aria-labelledby="calendarioTitulo">
+    <div class="bk-head">
+      <h2 id="calendarioTitulo">Escolher dia</h2>
+      <button class="x" id="calendarioFechar" aria-label="Fechar">×</button>
+    </div>
+    <div class="bk-body"><div id="calendarioBox"></div></div>
+  </dialog>
+
+  <dialog id="horarioDialog" aria-labelledby="horarioTitulo">
+    <div class="bk-head">
+      <h2 id="horarioTitulo">Escolher horário</h2>
+      <button class="x" id="horarioFechar" aria-label="Fechar">×</button>
+    </div>
+    <div class="bk-body"><div class="grid" id="horarioBox"></div></div>
+  </dialog>
+
+  <dialog id="confirmarDialog" aria-labelledby="confirmarTitulo">
+    <div class="bk-head">
+      <h2 id="confirmarTitulo">Confirmar</h2>
+      <button class="x" id="confirmarFechar" aria-label="Fechar">×</button>
+    </div>
+    <div class="bk-body"><p id="confirmarTexto"></p></div>
+    <div class="bk-foot">
+      <button class="btn btn-ghost" id="confirmarNao" type="button">Voltar</button>
+      <button class="btn" id="confirmarSim" type="button">Confirmar</button>
+    </div>
+  </dialog>
+
+  <dialog id="whatsDialog" aria-labelledby="whatsTitulo">
+    <div class="bk-head">
+      <h2 id="whatsTitulo">Avisar o cliente</h2>
+      <button class="x" id="whatsFechar" aria-label="Fechar">×</button>
+    </div>
+    <div class="bk-body">
+      <p class="note">O horário já foi reagendado no sistema. Envie a mensagem abaixo para o cliente confirmar pelo WhatsApp:</p>
+      <p class="whats-msg" id="whatsMsg"></p>
+    </div>
+    <div class="bk-foot">
+      <button class="btn btn-ghost" id="whatsAgoraNao" type="button">Agora não</button>
+      <a class="btn" id="whatsEnviar" target="_blank" rel="noopener" href="#">Enviar pelo WhatsApp</a>
+    </div>
+  </dialog>
+</body>
+</html>

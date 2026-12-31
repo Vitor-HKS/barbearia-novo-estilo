@@ -1,0 +1,95 @@
+/* Área do barbeiro — usa as variáveis de style.css */
+.admin-main{padding:110px 0 72px}
+.modo{color:var(--cinza);font-size:.85rem}
+.card{background:var(--graf);border:1px solid var(--linha);border-radius:6px;padding:24px}
+.login-card{max-width:420px;margin:40px auto}
+.login-card h1{font-size:2rem;margin-bottom:8px}
+.login-card .btn{width:100%}
+.admin-main .error{padding:0;margin:10px 0}
+.painel-head{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between}
+.painel-head h1{font-size:clamp(2rem,5vw,3rem)}
+.filtros{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.filtros label,.bloqueio-form label{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--cinza);font-weight:700}
+input[type=date],input[type=time],select,.bloqueio-form input[type=text]{
+  padding:11px 12px;background:var(--preto);color:var(--branco);
+  border:1px solid var(--linha);border-radius:4px;font:inherit;font-weight:400}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px;margin:28px 0}
+.stat{background:var(--graf);border:1px solid var(--linha);border-radius:6px;padding:20px}
+.stat b{display:block;font:500 2rem/1.1 var(--titulo);color:var(--ouro2)}
+.stat span{color:var(--cinza);font-size:.9rem}
+.admin-h2{font-size:1.6rem;margin:36px 0 16px}
+.reserva{display:grid;grid-template-columns:110px 1fr auto;gap:18px;align-items:center;
+  background:var(--graf);border:1px solid var(--linha);border-left:3px solid var(--ouro);
+  border-radius:6px;padding:18px 20px;margin-bottom:12px}
+.reserva.cancelled,.reserva.completed{opacity:.55;border-left-color:var(--linha)}
+.reserva .hora{font:500 1.5rem var(--titulo);color:var(--ouro2)}
+.reserva .hora small{display:block;font:400 .8rem var(--texto);color:var(--cinza)}
+.reserva h3{font-size:1.15rem}
+.reserva p{color:var(--cinza);font-size:.92rem}
+.reserva .acoes{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.tag{display:inline-block;padding:2px 10px;border:1px solid var(--ouro);border-radius:999px;
+  color:var(--ouro2);font-size:.75rem;font-weight:700;margin-left:8px;vertical-align:middle}
+.tag.cancelled{border-color:var(--linha);color:var(--cinza)}
+.bloqueio-form{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.bloqueio-form .grow{flex:1;min-width:180px}
+.bloqueio{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  border:1px dashed var(--linha);border-radius:6px;padding:14px 18px;margin-top:12px;color:var(--cinza)}
+.vazio{color:var(--cinza);border:1px dashed var(--linha);border-radius:6px;padding:24px;text-align:center}
+.rodape-admin{margin-top:36px}
+@media(max-width:640px){
+  .reserva{grid-template-columns:1fr}
+  .reserva .acoes{justify-content:flex-start}
+}
+
+#whatsDialog{width:min(520px,100% - 20px)}
+#whatsDialog .bk-body{padding-top:4px}
+.whats-msg{white-space:pre-line;background:var(--preto);border:1px solid var(--linha);
+  border-left:3px solid #25d366;border-radius:6px;padding:16px;margin-top:14px;line-height:1.6}
+
+/* Seletores de dia/horário no visual do site */
+.campo-btn{min-width:150px;padding:11px 14px;background:var(--preto);color:var(--branco);
+  border:1px solid var(--linha);border-radius:4px;font:inherit;font-weight:400;text-align:left;
+  transition:border-color .2s}
+.campo-btn:hover{border-color:var(--ouro)}
+#remarcarDialog{width:min(640px,100% - 20px);max-height:calc(100dvh - 20px)}
+#remarcarDialog[open]{display:flex;flex-direction:column}
+#calendarioDialog,#horarioDialog,#confirmarDialog{width:min(460px,100% - 20px)}
+.picker-h{font-size:1.15rem;margin:22px 0 12px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal-head b{font:500 1.25rem var(--titulo);text-transform:capitalize}
+.cal-nav{width:42px;height:42px;border:1px solid var(--linha);border-radius:4px;
+  color:var(--ouro2);font-size:1.3rem;line-height:1;transition:border-color .2s}
+.cal-nav:hover:not(:disabled){border-color:var(--ouro)}
+.cal-nav:disabled{opacity:.3;cursor:not-allowed}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-semana{text-align:center;color:var(--cinza);font-size:.75rem;font-weight:700;
+  text-transform:uppercase;padding:4px 0}
+.cal-dia{aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+  background:var(--graf2);border:1px solid var(--linha);border-radius:4px;
+  font-weight:500;transition:border-color .2s,background .2s}
+.cal-dia:hover:not(:disabled){border-color:var(--ouro)}
+.cal-dia.hoje{border-color:var(--ouro2);color:var(--ouro2)}
+.cal-dia[aria-pressed=true]{background:linear-gradient(120deg,var(--ouro),var(--ouro2));
+  color:var(--preto);border-color:var(--ouro);font-weight:700}
+.cal-dia:disabled{opacity:.25;cursor:not-allowed}
+.cal-vazio{aspect-ratio:1}
+
+/* Admin no celular e tablet */
+@media(max-width:900px){
+  .admin-main{padding:96px 0 56px}
+  .painel-head{align-items:flex-start;flex-direction:column}
+  .filtros{width:100%}
+  .filtros label{flex:1;min-width:140px}
+  .campo-btn{width:100%}
+  #remarcarDialog{width:100%;height:100dvh;max-height:none;border:0;border-radius:0}
+  #calendarioDialog,#horarioDialog,#confirmarDialog,#whatsDialog{width:calc(100% - 20px)}
+  .bloqueio-form label{flex:1;min-width:130px}
+  .bloqueio-form .btn{width:100%;min-height:50px}
+}
+@media(max-width:640px){
+  .modo{display:none}
+  .reserva{padding:16px}
+  .reserva .acoes .btn{flex:1}
+  .cal-dia{min-height:42px}
+  .login-card{margin:16px auto;padding:20px}
+}
