@@ -99,14 +99,37 @@
   menu.addEventListener('click', e => e.target.closest('a') && abrir(false));
   document.addEventListener('keydown', e => e.key === 'Escape' && abrir(false));
 
-  // Galeria ampliada
+  // Galeria ampliada com navegação entre fotos
   const box = $('#lightbox');
+  const fotos = [...document.querySelectorAll('#gallery button img')];
+  let fotoAtual = 0;
+  const mostrarFoto = i => {
+    fotoAtual = (i + fotos.length) % fotos.length;
+    const img = fotos[fotoAtual];
+    Object.assign(box.querySelector('img'), { src: img.src, alt: img.alt });
+    box.querySelector('[data-legenda]').textContent = img.alt;
+    box.querySelector('[data-contador]').textContent = (fotoAtual + 1) + ' / ' + fotos.length;
+  };
   $('#gallery').addEventListener('click', e => {
     const img = e.target.closest('button')?.querySelector('img');
     if (!img) return;
-    Object.assign(box.querySelector('img'), { src: img.src, alt: img.alt });
+    mostrarFoto(fotos.indexOf(img));
     box.showModal();
   });
+  box.querySelector('[data-anterior]').addEventListener('click', () => mostrarFoto(fotoAtual - 1));
+  box.querySelector('[data-proxima]').addEventListener('click', () => mostrarFoto(fotoAtual + 1));
+  box.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') mostrarFoto(fotoAtual - 1);
+    if (e.key === 'ArrowRight') mostrarFoto(fotoAtual + 1);
+  });
+  let toqueX = null;
+  box.addEventListener('touchstart', e => { toqueX = e.changedTouches[0].clientX; }, { passive: true });
+  box.addEventListener('touchend', e => {
+    if (toqueX === null) return;
+    const dx = e.changedTouches[0].clientX - toqueX;
+    if (Math.abs(dx) > 40) mostrarFoto(fotoAtual + (dx < 0 ? 1 : -1));
+    toqueX = null;
+  }, { passive: true });
   box.addEventListener('click', e => (e.target === box || e.target.closest('[data-fechar]')) && box.close());
 
   // Animação ao rolar
